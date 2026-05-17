@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    {% include 'includes/sidebar_school.html' %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold font-sans">Agentes IA</h1>
+                    <p class="text-zinc-500 font-sans mt-1">Gerencie os tutores IA vinculados aos seus cursos</p>
+                </div>
+                <a href="{% url 'schools:agents:create' %}" class="bg-black text-white px-6 py-3 font-bold shadow-brutalist hover:bg-zinc-800 transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">
+                    + Novo Agente
+                </a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'success' %}bg-green-100 border-green-400 text-green-700{% else %}bg-red-100 border-red-400 text-red-700{% endif %} border px-4 py-3 rounded text-sm mb-6 shadow-sm">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="bg-white rounded-xl border border-black shadow-brutalist overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-100 border-b border-black">
+                            <th class="p-4 font-bold font-sans">Nome do Agente</th>
+                            <th class="p-4 font-bold font-sans">Curso Vinculado</th>
+                            <th class="p-4 font-bold font-sans">Status RAG</th>
+                            <th class="p-4 font-bold font-sans">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for agent in agents %}
+                        <tr class="border-b border-zinc-200 hover:bg-zinc-50 transition-colors">
+                            <td class="p-4 font-semibold font-sans">{{ agent.name }}</td>
+                            <td class="p-4 text-sm font-sans">{{ agent.course.name }}</td>
+                            <td class="p-4">
+                                {% if agent.is_trained %}
+                                    <span class="bg-brand-primary text-black border border-black shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] px-2 py-1 rounded-sm text-xs font-bold uppercase">Treinado</span>
+                                {% else %}
+                                    <span class="bg-zinc-200 text-zinc-600 border border-zinc-400 px-2 py-1 rounded-sm text-xs font-bold uppercase">Não Treinado</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 flex gap-3 items-center">
+                                <a href="{% url 'schools:agents:update' agent.pk %}" class="text-black font-bold text-sm hover:underline font-sans">Editar</a>
+                                <form method="post" action="{% url 'schools:agents:train' agent.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-brand-primaryDark font-bold text-sm hover:underline font-sans cursor-pointer">Treinar</button>
+                                </form>
+                                <a href="{% url 'schools:agents:delete' agent.pk %}" class="text-red-600 font-bold text-sm hover:underline font-sans">Excluir</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="p-8 text-center text-zinc-500 font-sans">
+                                Nenhum agente IA configurado ainda.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

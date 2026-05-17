@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full">
+        <div class="max-w-6xl mx-auto pt-8">
+            <div class="flex items-center justify-between mb-12">
+                <div>
+                    <h1 class="text-4xl font-bold font-sans">Meus Cursos</h1>
+                    <p class="text-zinc-500 font-sans mt-2">Escolha um curso e converse com o agente de IA para tirar dúvidas.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for enrollment in enrollments %}
+                    <div class="bg-white border border-black shadow-brutalist flex flex-col h-full hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+                        <div class="p-6 border-b border-zinc-200 bg-brand-primary/10 flex-grow">
+                            <span class="text-[10px] uppercase text-zinc-500 font-bold tracking-wider mb-2 block font-sans">{{ enrollment.school.name }}</span>
+                            <h2 class="text-xl font-bold font-sans">{{ enrollment.course.name }}</h2>
+                            <p class="text-zinc-600 text-sm mt-2 font-sans">{{ enrollment.course.description|truncatewords:15 }}</p>
+                        </div>
+                        <div class="p-4 bg-zinc-50 flex flex-col gap-3">
+                            <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-widest font-sans">Agentes Disponíveis</h3>
+                            
+                            {% for agent in enrollment.course.agents.all %}
+                                {% if agent.is_trained %}
+                                <form method="post" action="{% url 'chats:session_create' agent.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full flex items-center justify-between bg-black text-white px-4 py-3 font-bold hover:bg-zinc-800 transition-colors shadow-brutalist font-sans text-sm">
+                                        <span class="flex items-center gap-2">
+                                            <span class="iconify" data-icon="lucide:bot"></span>
+                                            {{ agent.name }}
+                                        </span>
+                                        <span class="iconify" data-icon="lucide:message-square"></span>
+                                    </button>
+                                </form>
+                                {% else %}
+                                    <div class="w-full flex items-center justify-between bg-zinc-200 text-zinc-500 px-4 py-3 font-bold font-sans text-sm cursor-not-allowed">
+                                        <span class="flex items-center gap-2">
+                                            <span class="iconify" data-icon="lucide:bot"></span>
+                                            {{ agent.name }}
+                                        </span>
+                                        <span class="text-xs">Não treinado</span>
+                                    </div>
+                                {% endif %}
+                            {% empty %}
+                                <p class="text-xs text-zinc-500 italic font-sans">Nenhum agente configurado.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-span-full bg-white p-12 text-center border border-black shadow-brutalist">
+                        <div class="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="iconify" data-icon="lucide:book-x" data-width="32" class="text-zinc-400"></span>
+                        </div>
+                        <h3 class="text-xl font-bold font-sans mb-2">Nenhuma matrícula encontrada</h3>
+                        <p class="text-zinc-500 font-sans">Você ainda não está matriculado em nenhum curso ativo.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

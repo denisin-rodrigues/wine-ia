@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    {% include 'includes/sidebar_school.html' %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full">
+        <div class="max-w-3xl mx-auto">
+            <div class="mb-8">
+                <a href="{% url 'schools:student_list' %}" class="text-zinc-500 hover:text-black font-sans text-sm font-bold flex items-center gap-1 mb-4">
+                    ← Voltar para Alunos
+                </a>
+                <h1 class="text-3xl font-bold font-sans">Matricular Novo Aluno</h1>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl border border-black shadow-brutalist">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded text-sm">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <label class="block text-sm font-bold text-zinc-700 mb-2 font-sans">E-mail do Aluno *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <p class="text-red-500 text-xs italic mt-1 font-sans">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                        <p class="text-xs text-zinc-500 mt-1 font-sans">Se o aluno não tiver conta, ela será criada automaticamente.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-zinc-700 mb-2 font-sans">Curso *</label>
+                        {{ form.course }}
+                        {% if form.course.errors %}
+                            <p class="text-red-500 text-xs italic mt-1 font-sans">{{ form.course.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="pt-6 border-t border-zinc-200">
+                        <button type="submit" class="bg-black text-white font-bold px-8 py-3 border border-black shadow-brutalist hover:bg-zinc-800 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all font-sans">
+                            Confirmar Matrícula
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="email"], select');
+            inputs.forEach(input => {
+                input.classList.add('w-full', 'border', 'border-black', 'p-3', 'text-sm', 'focus:outline-none', 'focus:ring-2', 'focus:ring-brand-primary', 'font-sans', 'bg-white');
+            });
+        });
+    </script>
+{% endblock %}

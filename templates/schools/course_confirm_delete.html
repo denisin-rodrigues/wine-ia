@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    {% include 'includes/sidebar_school.html' %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full flex items-center justify-center">
+        <div class="max-w-md mx-auto w-full">
+            <div class="bg-white p-8 rounded-xl border border-black shadow-brutalist text-center">
+                <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <span class="iconify" data-icon="lucide:alert-triangle" data-width="32"></span>
+                </div>
+                <h1 class="text-2xl font-bold font-sans mb-4">Excluir Curso?</h1>
+                <p class="text-zinc-500 font-sans mb-8">Tem certeza de que deseja excluir o curso <strong>"{{ object.name }}"</strong>? Esta ação apagará materiais, agentes de IA e o histórico de chats associados. Não há como reverter.</p>
+                
+                <form method="post" class="flex gap-4 w-full">
+                    {% csrf_token %}
+                    <a href="{% url 'schools:courses:update' object.pk %}" class="flex-1 border border-zinc-300 text-black font-bold py-3 hover:bg-zinc-50 transition-colors font-sans block">Cancelar</a>
+                    <button type="submit" class="flex-1 bg-red-600 text-white border border-black font-bold py-3 hover:bg-red-700 shadow-brutalist transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none font-sans">
+                        Sim, Excluir
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

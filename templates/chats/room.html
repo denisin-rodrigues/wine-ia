@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<!-- Markdown Parser -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+    /* Custom scrollbar for chat */
+    .chat-scroll::-webkit-scrollbar {
+        width: 8px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+        background: #f4f4f5;
+        border-left: 1px solid #000;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+        background: #000;
+        border: 1px solid #000;
+    }
+    /* Markdown Styles */
+    .prose p { margin-bottom: 0.5rem; }
+    .prose pre { background: #18181b; color: #fff; padding: 1rem; margin-top: 0.5rem; margin-bottom: 0.5rem; border: 1px solid #000; box-shadow: 2px 2px 0px 0px rgba(0,0,0,1); overflow-x: auto; font-family: monospace; font-size: 0.875rem;}
+    .prose code { background: #f4f4f5; padding: 0.2rem 0.4rem; border: 1px solid #000; font-family: monospace; font-size: 0.875rem;}
+    .prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.5rem; }
+    .prose ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.5rem; }
+    .prose a { color: #000; text-decoration: underline; font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block content_wrapper %}
+<div class="flex-grow flex flex-col h-[calc(100vh-80px)] w-full max-w-4xl mx-auto bg-white border-x border-black shadow-brutalist my-0 md:my-8 relative">
+    
+    <!-- Header -->
+    <div class="border-b border-black bg-brand-primary p-4 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'chats:dashboard' %}" class="bg-black text-white p-2 hover:bg-zinc-800 transition-colors shadow-brutalist">
+                <span class="iconify" data-icon="lucide:arrow-left" data-width="20"></span>
+            </a>
+            <div>
+                <h1 class="text-xl font-bold font-sans text-black">{{ session.agent.name }}</h1>
+                <p class="text-xs text-black/70 font-sans font-bold uppercase tracking-wider">{{ session.agent.course.name }}</p>
+            </div>
+        </div>
+        <div class="bg-black text-white text-xs font-bold px-3 py-1 shadow-brutalist">
+            {{ session.agent.communication_style|default:"Assistente" }}
+        </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div id="chat-messages" class="flex-grow overflow-y-auto chat-scroll p-6 flex flex-col gap-6 bg-[#fafafa]">
+        <!-- Initial Greeting -->
+        <div class="flex flex-col items-start max-w-[85%]">
+            <div class="bg-white border border-black shadow-brutalist p-4 prose font-sans text-sm text-black">
+                <p>Olá! Sou o agente de IA focado no curso <strong>{{ session.agent.course.name }}</strong>. Como posso te ajudar hoje?</p>
+            </div>
+        </div>
+
+        <!-- History -->
+        {% for msg in session.messages.all %}
+            {% if msg.role == 'user' %}
+                <div class="flex flex-col items-end self-end max-w-[85%]">
+                    <div class="bg-black text-white border border-black shadow-brutalist p-4 font-sans text-sm">
+                        {{ msg.content }}
+                    </div>
+                </div>
+            {% else %}
+                <div class="flex flex-col items-start max-w-[85%]">
+                    <div class="bg-white border border-black shadow-brutalist p-4 prose font-sans text-sm text-black msg-content" data-raw="{{ msg.content }}">
+                        <!-- Content rendered via JS -->
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Input Area -->
+    <div class="border-t border-black bg-white p-4 sticky bottom-0 z-20">
+        <form id="chat-form" class="flex gap-2">
+            {% csrf_token %}
+            <input type="hidden" id="session-id" value="{{ session.id }}">
+            <textarea 
+                id="message-input" 
+                rows="1" 
+                class="flex-grow border border-black p-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary font-sans resize-none overflow-hidden" 
+                placeholder="Pergunte algo ao agente..."
+                required
+            ></textarea>
+            <button type="submit" id="send-button" class="bg-brand-primary text-black font-bold px-6 border border-black shadow-brutalist hover:bg-brand-primaryDark hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all flex items-center justify-center">
+                <span class="iconify" data-icon="lucide:send" data-width="20"></span>
+            </button>
+        </form>
+    </div>
+</div>
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+    const messagesArea = document.getElementById('chat-messages');
+    const sessionId = document.getElementById('session-id').value;
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const sendButton = document.getElementById('send-button');
+
+    // Render historical markdown messages
+    document.querySelectorAll('.msg-content').forEach(el => {
+        const raw = el.getAttribute('data-raw');
+        if(raw) el.innerHTML = marked.parse(raw);
+    });
+
+    // Auto-resize textarea
+    messageInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+        if(this.scrollHeight > 150) {
+            this.style.overflowY = 'auto';
+        } else {
+            this.style.overflowY = 'hidden';
+        }
+    });
+
+    // Handle enter key to send
+    messageInput.addEventListener('keydown', function(e) {
+        if(e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+
+    function appendMessage(content, role) {
+        const wrapper = document.createElement('div');
+        wrapper.className = role === 'user' 
+            ? 'flex flex-col items-end self-end max-w-[85%]' 
+            : 'flex flex-col items-start max-w-[85%]';
+
+        const bubble = document.createElement('div');
+        if(role === 'user') {
+            bubble.className = 'bg-black text-white border border-black shadow-brutalist p-4 font-sans text-sm';
+            bubble.textContent = content; // Safe text insertion
+        } else {
+            bubble.className = 'bg-white border border-black shadow-brutalist p-4 prose font-sans text-sm text-black';
+            bubble.innerHTML = marked.parse(content);
+        }
+
+        wrapper.appendChild(bubble);
+        messagesArea.appendChild(wrapper);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    function appendLoading() {
+        const wrapper = document.createElement('div');
+        wrapper.id = 'loading-bubble';
+        wrapper.className = 'flex flex-col items-start max-w-[85%]';
+        
+        const bubble = document.createElement('div');
+        bubble.className = 'bg-white border border-black shadow-brutalist p-4 font-sans text-sm text-zinc-500 flex items-center gap-2';
+        bubble.innerHTML = '<span class="w-2 h-2 rounded-full bg-brand-primary animate-pulse"></span> Pensando...';
+        
+        wrapper.appendChild(bubble);
+        messagesArea.appendChild(wrapper);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    function removeLoading() {
+        const loading = document.getElementById('loading-bubble');
+        if(loading) loading.remove();
+    }
+
+    chatForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const text = messageInput.value.trim();
+        if(!text) return;
+
+        // UI Updates
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        appendMessage(text, 'user');
+        appendLoading();
+        sendButton.disabled = true;
+        sendButton.classList.add('opacity-50');
+
+        try {
+            const response = await fetch('/student/api/send/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    message: text
+                })
+            });
+
+            const data = await response.json();
+            removeLoading();
+
+            if(response.ok) {
+                appendMessage(data.answer, 'agent');
+            } else {
+                appendMessage('Desculpe, ocorreu um erro ao processar sua mensagem: ' + (data.error || 'Erro desconhecido'), 'agent');
+            }
+        } catch (error) {
+            removeLoading();
+            appendMessage('Erro de conexão ao tentar enviar a mensagem.', 'agent');
+        } finally {
+            sendButton.disabled = false;
+            sendButton.classList.remove('opacity-50');
+            messageInput.focus();
+        }
+    });
+
+    // Initial scroll to bottom
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+});
+</script>
+{% endblock %}
+{% endblock %}

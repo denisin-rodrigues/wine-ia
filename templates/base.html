@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Wine IA{% endblock %}</title>
+    
+    <!-- Tailwind CDN with Configuration -->
+    <script src="https://cdn.tailwindcss.com/"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            black: '#18181B', /* Zinc 900 */
+                            primary: '#FACC15', /* Yellow 400 */
+                            primaryDark: '#EAB308', /* Yellow 500 */
+                            gray: '#F4F4F5',
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 0 0 1px rgba(0,0,0,0.05), 0 2px 8px rgba(0,0,0,0.05)',
+                        'float': '0 20px 40px -10px rgba(0, 0, 0, 0.1)',
+                        'glow': '0 0 20px rgba(250, 204, 21, 0.3)',
+                        'brutalist': '3px 3px 0px 0px rgba(0,0,0,1)',
+                        'brutalist-hover': '1px 1px 0px 0px rgba(0,0,0,1)',
+                    }
+                }
+            }
+        };
+    </script>
+    
+    <!-- Icons -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen text-zinc-800 selection:bg-brand-primary selection:text-black overflow-x-hidden relative flex flex-col">
+
+    {% include 'includes/navbar.html' %}
+
+    <main class="flex-grow flex w-full relative z-10">
+        {% block content_wrapper %}
+            {% block content %}{% endblock %}
+        {% endblock %}
+    </main>
+
+    {% include 'includes/footer.html' %}
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

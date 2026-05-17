@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    {% include 'includes/sidebar_school.html' %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full">
+        <div class="max-w-2xl mx-auto">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold font-sans">Meu Perfil</h1>
+                <p class="text-zinc-500 font-sans mt-1">Gerencie suas informações pessoais</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mb-6 p-4 border border-black {% if message.tags == 'success' %}bg-green-100{% else %}bg-red-100{% endif %} font-sans text-sm">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" class="bg-white border border-black shadow-brutalist p-8 space-y-6">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="first_name" class="block text-[10px] font-bold font-sans mb-2 uppercase tracking-wider text-zinc-500">Nome</label>
+                        <input type="text" name="first_name" id="first_name" value="{{ user.first_name }}"
+                            class="w-full border border-black p-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary font-sans">
+                    </div>
+                    <div>
+                        <label for="last_name" class="block text-[10px] font-bold font-sans mb-2 uppercase tracking-wider text-zinc-500">Sobrenome</label>
+                        <input type="text" name="last_name" id="last_name" value="{{ user.last_name }}"
+                            class="w-full border border-black p-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary font-sans">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-[10px] font-bold font-sans mb-2 uppercase tracking-wider text-zinc-500">E-mail</label>
+                    <input type="email" name="email" id="email" value="{{ user.email }}" disabled
+                        class="w-full border border-zinc-300 bg-zinc-100 p-4 text-sm font-sans text-zinc-500 cursor-not-allowed">
+                    <p class="text-[10px] text-zinc-400 mt-1 font-sans">O e-mail não pode ser alterado.</p>
+                </div>
+
+                <div class="pt-4 border-t border-zinc-100">
+                    <label class="block text-[10px] font-bold font-sans mb-2 uppercase tracking-wider text-zinc-500">Função</label>
+                    <span class="inline-block bg-brand-primary text-black text-xs font-bold px-3 py-1 border border-black font-sans">
+                        {% if user.role == 'school_admin' %}Administrador de Escola{% elif user.role == 'student' %}Estudante{% elif user.role == 'platform_admin' %}Admin da Plataforma{% endif %}
+                    </span>
+                </div>
+
+                {% if request.current_school %}
+                <div class="pt-4 border-t border-zinc-100">
+                    <label class="block text-[10px] font-bold font-sans mb-2 uppercase tracking-wider text-zinc-500">Escola Vinculada</label>
+                    <p class="text-lg font-bold font-sans">{{ request.current_school.name }}</p>
+                </div>
+                {% endif %}
+
+                <div class="flex justify-end pt-4">
+                    <button type="submit" class="bg-black text-white font-bold px-8 py-3 text-sm hover:bg-zinc-800 transition-colors border border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] font-sans">
+                        Salvar Alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

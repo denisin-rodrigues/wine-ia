@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    {% include 'includes/sidebar_school.html' %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold font-sans">Bem-vindo, {{ user.first_name }}</h1>
+                    <p class="text-zinc-500 font-sans mt-1">Dashboard Administrativo - {{ request.current_school.name }}</p>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Cursos -->
+                <div class="bg-white p-6 rounded-xl border border-black shadow-brutalist transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">
+                    <p class="text-[10px] uppercase text-zinc-400 font-bold tracking-wider mb-2 font-sans">Meus Cursos</p>
+                    <p class="text-4xl font-sans font-bold">{{ total_courses }}</p>
+                    <div class="mt-4 pt-4 border-t border-zinc-100 flex justify-end">
+                        <a href="#" class="text-xs font-bold text-black hover:underline font-sans">Gerenciar →</a>
+                    </div>
+                </div>
+
+                <!-- Agentes -->
+                <div class="bg-brand-primary p-6 rounded-xl border border-black shadow-brutalist transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">
+                    <p class="text-[10px] uppercase text-black font-bold tracking-wider mb-2 font-sans">Agentes IA Treinados</p>
+                    <p class="text-4xl font-sans font-bold">{{ total_agents }}</p>
+                    <div class="mt-4 pt-4 border-t border-black/10 flex justify-end">
+                        <a href="#" class="text-xs font-bold text-black hover:underline font-sans">Ver Agentes →</a>
+                    </div>
+                </div>
+
+                <!-- Alunos -->
+                <div class="bg-black p-6 rounded-xl border border-black shadow-brutalist text-white transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">
+                    <p class="text-[10px] uppercase text-zinc-400 font-bold tracking-wider mb-2 font-sans">Alunos Ativos</p>
+                    <p class="text-4xl font-sans font-bold text-brand-primary">{{ total_students }}</p>
+                    <div class="mt-4 pt-4 border-t border-zinc-800 flex justify-end">
+                        <a href="#" class="text-xs font-bold text-white hover:text-brand-primary hover:underline font-sans">Matrículas →</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+                <div class="bg-white p-6 rounded-xl border border-zinc-200 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4 font-sans border-b pb-2">Ações Rápidas</h3>
+                    <div class="flex gap-4">
+                        <a href="{% url 'schools:courses:create' %}" class="bg-zinc-100 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-200 transition-colors font-sans">Criar Novo Curso</a>
+                        <a href="{% url 'schools:student_enroll' %}" class="bg-zinc-100 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-200 transition-colors font-sans">Matricular Aluno</a>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-black shadow-brutalist">
+                    <h3 class="font-bold text-lg mb-4 font-sans border-b border-black pb-2 flex justify-between items-center">
+                        Consumo de IA 
+                        {% if subscription %}
+                            <span class="text-xs bg-brand-primary text-black px-2 py-1 uppercase">{{ subscription.plan.name }}</span>
+                        {% endif %}
+                    </h3>
+                    
+                    {% if subscription %}
+                        <div class="mb-2 flex justify-between text-sm font-sans">
+                            <span class="font-bold">{{ token_usage }} tokens</span>
+                            <span class="text-zinc-500">de {{ subscription.plan.token_limit }}</span>
+                        </div>
+                        <div class="w-full bg-zinc-200 h-4 border border-black overflow-hidden">
+                            <div class="bg-black h-full transition-all duration-500" style="width: {{ usage_percentage }}%"></div>
+                        </div>
+                        
+                        {% if subscription.plan.name == 'Free' %}
+                        <div class="mt-6">
+                            <a href="/pricing/" class="block text-center w-full bg-brand-primary text-black font-bold p-3 hover:bg-brand-primaryDark transition-colors border border-black shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px] font-sans text-sm">
+                                Fazer Upgrade para Pro
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-sm text-zinc-500 font-sans">Nenhuma assinatura ativa encontrada.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

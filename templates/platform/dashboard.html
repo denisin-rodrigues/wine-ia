@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    {% include 'includes/sidebar_platform.html' %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold font-sans">Platform Analytics</h1>
+                    <p class="text-zinc-500 font-sans mt-1">Visão global do sistema Wine IA</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 border border-black shadow-brutalist hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+                    <p class="text-[10px] uppercase text-zinc-500 font-bold tracking-wider mb-2 font-sans">MRR Estimado</p>
+                    <p class="text-4xl font-sans font-bold text-green-600">R$ {{ mrr|floatformat:2 }}</p>
+                </div>
+
+                <div class="bg-brand-primary p-6 border border-black shadow-brutalist hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+                    <p class="text-[10px] uppercase text-black/70 font-bold tracking-wider mb-2 font-sans">Escolas Ativas</p>
+                    <p class="text-4xl font-sans font-bold text-black">{{ total_schools }}</p>
+                </div>
+
+                <div class="bg-white p-6 border border-black shadow-brutalist hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+                    <p class="text-[10px] uppercase text-zinc-500 font-bold tracking-wider mb-2 font-sans">Alunos Globais</p>
+                    <p class="text-4xl font-sans font-bold text-black">{{ total_students }}</p>
+                </div>
+
+                <div class="bg-black p-6 border border-black shadow-brutalist hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-white">
+                    <p class="text-[10px] uppercase text-zinc-400 font-bold tracking-wider mb-2 font-sans">Tokens Consumidos</p>
+                    <p class="text-4xl font-sans font-bold text-brand-primary">{{ global_tokens }}</p>
+                </div>
+            </div>
+            
+            <div class="bg-white p-8 border border-black shadow-brutalist">
+                <div class="flex items-center justify-center h-48 border-2 border-dashed border-zinc-200">
+                    <p class="text-zinc-400 font-sans italic">Mais gráficos e relatórios na próxima versão...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

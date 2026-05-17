@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content_wrapper %}
+    {% include 'includes/sidebar_school.html' %}
+    <div class="flex-grow bg-zinc-50 p-6 w-full">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold font-sans">Meus Cursos</h1>
+                    <p class="text-zinc-500 font-sans mt-1">Gerencie os cursos oferecidos pela escola</p>
+                </div>
+                <a href="{% url 'schools:courses:create' %}" class="bg-black text-white px-6 py-3 font-bold shadow-brutalist hover:bg-zinc-800 transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">
+                    + Novo Curso
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl border border-black shadow-brutalist overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-100 border-b border-black">
+                            <th class="p-4 font-bold font-sans">Nome do Curso</th>
+                            <th class="p-4 font-bold font-sans">Status</th>
+                            <th class="p-4 font-bold font-sans">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        <tr class="border-b border-zinc-200 hover:bg-zinc-50 transition-colors">
+                            <td class="p-4 font-semibold font-sans">{{ course.name }}</td>
+                            <td class="p-4">
+                                {% if course.is_active %}
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold uppercase">Ativo</span>
+                                {% else %}
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-bold uppercase">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 flex gap-3">
+                                <a href="{% url 'schools:courses:update' course.pk %}" class="text-black font-bold text-sm hover:underline font-sans">Editar</a>
+                                <a href="{% url 'schools:courses:delete' course.pk %}" class="text-red-600 font-bold text-sm hover:underline font-sans">Excluir</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="p-8 text-center text-zinc-500 font-sans">
+                                Nenhum curso cadastrado ainda.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
